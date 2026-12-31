@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Instalador de Navegadores + Firma Digital"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:paddingBottom="12dp" />
+
+        <LinearLayout
+            android:id="@+id/installPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="¿Qué navegadores quieres instalar?"
+                android:textStyle="bold" />
+
+            <CheckBox android:id="@+id/cbChrome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Google Chrome" />
+            <CheckBox android:id="@+id/cbFirefox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mozilla Firefox" />
+            <CheckBox android:id="@+id/cbEdge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Microsoft Edge" />
+            <CheckBox android:id="@+id/cbBrave" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Brave" />
+            <CheckBox android:id="@+id/cbChromium" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chromium" />
+
+            <Button android:id="@+id/btnInstallSelected" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Descargar / Instalar seleccionados" />
+            <Button android:id="@+id/btnNone" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ninguno (ir a firma digital)" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/certPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Firma digital / Certificado"
+                android:textStyle="bold"
+                android:paddingBottom="4dp" />
+
+            <Button android:id="@+id/btnCertAll" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Instalar certificado en todos los navegadores detectados" />
+            <Button android:id="@+id/btnCertInstalled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Instalar en navegador ya instalado" />
+            <Button android:id="@+id/btnCertPick" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Seleccionar archivo de certificado" />
+            <Button android:id="@+id/btnOpenSecurity" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Abrir Ajustes de Seguridad" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

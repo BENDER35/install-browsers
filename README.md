@@ -34,9 +34,19 @@ python3 install_browsers.py
 > Note: For personal certificates (.p12) you may need to restart the browser after import.
 
 ## Files
-- `install_browsers.py` — main script
+- `install_browsers.py` — main Linux script
+- `windows/install_browsers_windows.ps1` — Windows (PowerShell) version
+- `macos/install_browsers_macos.py` — macOS version
+- `android/apk/` — Android APKs (Android 13 / 16, minSdk 33 targetSdk 34)
+- `android/CertBrowserApp/` — Android source project
 - `README.md` / `README_ES.md` — documentation
 - `GUIDE_DIDACTICA_EN.md` / `GUIDE_DIDACTICA_ES.md` — didactic guides
+
+## Platform versions
+- **Linux:** `python3 install_browsers.py` (native + Snap + Flatpak, including Ubuntu Snap Firefox)
+- **Windows:** PowerShell `windows/install_browsers_windows.ps1` (uses Windows cert store; Firefox NSS when certutil available)
+- **macOS:** `python3 macos/install_browsers_macos.py` (Keychain + Firefox NSS)
+- **Android 13/16:** install `android/apk/CertBrowserInstaller-android13-16.apk` (opens Play Store for browsers, system cert installer for certificates)
 
 ## License
 MIT
