@@ -1,6 +1,6 @@
 # Instalador de Navegadores + Certificado Digital (Linux)
 
-Este repositorio contiene un script en Python que:
+Este repositorio contiene un script en Python que (compatible con instalaciones nativas, Snap y Flatpak, incluido Firefox Snap de Ubuntu):
 1. Pregunta qué navegadores quieres instalar (Chrome, Firefox, Edge, Brave, Chromium).
 2. Si seleccionas alguno, lo descarga e instala.
 3. Si no seleccionas ninguno (o después de instalar), pregunta si quieres instalar una firma digital/certificado:
@@ -27,8 +27,8 @@ python3 install_browsers.py
 - `.cer` / `.crt` / `.pem` (certificado público)
 
 ## Cómo se instala el certificado
-- **Firefox**: se importa en los perfiles NSS detectados con `certutil`/`pk12util`.
-- **Chrome/Chromium/Brave/Edge**: se importa en la base NSS (`~/.pki/nssdb`).
+- **Firefox**: se importa en los perfiles NSS detectados con `certutil`/`pk12util` (soporta nativo, Snap `~/snap/firefox/common/.mozilla/firefox` y Flatpak `~/.var/app/org.mozilla.firefox/.mozilla/firefox`).
+- **Chrome/Chromium/Brave/Edge**: se importa en bases NSS (`~/.pki/nssdb`, Snap `~/snap/*/current/.pki/nssdb`, Flatpak `~/.var/app/*/.pki/nssdb`).
 - **Sistema (CA)**: los `.crt/.pem/.cer` también pueden copiarse a `/usr/local/share/ca-certificates/` y actualizarse con `update-ca-certificates`.
 
 > Nota: para certificados personales (.p12) puede ser necesario reiniciar el navegador tras la importación.

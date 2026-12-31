@@ -23,6 +23,12 @@ Learn how an interactive script can automate software installation (browsers) an
 5. Enter the certificate password if asked (for `.p12/.pfx`).
 6. Restart the browser to verify the certificate is available.
 
+## Snap/Flatpak compatibility
+- **Firefox (Snap, Ubuntu default):** profiles under `~/snap/firefox/common/.mozilla/firefox/`.
+- **Firefox (Flatpak):** profiles under `~/.var/app/org.mozilla.firefox/.mozilla/firefox/`.
+- **Chromium/Chrome/Brave/Edge (Snap/Flatpak):** NSS DBs under `~/snap/*/current/.pki/nssdb` and `~/.var/app/*/.pki/nssdb`.
+- The script auto-detects these paths and uses `certutil`/`pk12util` (`libnss3-tools` package).
+
 ## How to verify
 - **Firefox**: Settings → Privacy & Security → Certificates → View Certificates.
 - **Chrome/Chromium**: Settings → Privacy and security → Security → Manage certificates (uses NSS on Linux).

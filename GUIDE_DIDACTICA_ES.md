@@ -23,6 +23,12 @@ Aprender cómo un script interactivo puede automatizar la instalación de softwa
 5. Introduce la contraseña del certificado si se solicita (para `.p12/.pfx`).
 6. Reinicia el navegador para comprobar que el certificado está disponible.
 
+## Compatibilidad Snap/Flatpak
+- **Firefox (Snap, por defecto en Ubuntu):** perfiles en `~/snap/firefox/common/.mozilla/firefox/`.
+- **Firefox (Flatpak):** perfiles en `~/.var/app/org.mozilla.firefox/.mozilla/firefox/`.
+- **Chromium/Chrome/Brave/Edge (Snap/Flatpak):** bases NSS en `~/snap/*/current/.pki/nssdb` y `~/.var/app/*/.pki/nssdb`.
+- El script detecta automáticamente estas rutas y usa `certutil`/`pk12util` (paquete `libnss3-tools`).
+
 ## Cómo comprobarlo
 - **Firefox**: Ajustes → Privacidad y seguridad → Certificados → Ver certificados.
 - **Chrome/Chromium**: Ajustes → Privacidad y seguridad → Seguridad → Administrar certificados (usa NSS en Linux).

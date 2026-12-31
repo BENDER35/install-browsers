@@ -25,12 +25,14 @@ BROWSERS = {
         "deb_url": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
         "deb_name": "google-chrome.deb",
         "pkg": "google-chrome-stable",
+        "flatpak_ids": ["com.google.Chrome"],
     },
     "firefox": {
         "name": "Mozilla Firefox",
         "check": ["firefox"],
         "apt_pkg": "firefox",
         "snap": "firefox",
+        "flatpak_ids": ["org.mozilla.firefox"],
     },
     "edge": {
         "name": "Microsoft Edge",
@@ -39,6 +41,7 @@ BROWSERS = {
         "deb_name": "microsoft-edge.deb",
         "pkg": "microsoft-edge-stable",
         "fallback_apt": True,
+        "flatpak_ids": ["com.microsoft.Edge"],
     },
     "brave": {
         "name": "Brave",
@@ -51,12 +54,14 @@ BROWSERS = {
         "apt_repo": "deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main",
         "apt_repo_file": "/etc/apt/sources.list.d/brave-browser-release.list",
         "apt_pkg": "brave-browser",
+        "flatpak_ids": ["com.brave.Browser"],
     },
     "chromium": {
         "name": "Chromium",
         "check": ["chromium-browser", "chromium"],
         "apt_pkg": "chromium-browser",
         "snap": "chromium",
+        "flatpak_ids": ["org.chromium.Chromium"],
     },
 }
 
@@ -74,15 +79,58 @@ def which_any(names):
     return None
 
 
+def is_snap_installed(snap_name):
+    if not shutil.which("snap"):
+        return False
+    r = subprocess.run(["snap", "list", snap_name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return r.returncode == 0
+
+
+def is_flatpak_installed(app_id):
+    if not shutil.which("flatpak"):
+        return False
+    r = subprocess.run(["flatpak", "info", app_id], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if r.returncode == 0:
+        return True
+    # fallback to list
+    r = subprocess.run(["flatpak", "list", "--app", "--columns=application"], capture_output=True, text=True)
+    return app_id in (r.stdout or "")
+
+
 def detect_browsers():
     found = []
+    seen = set()
     for key, info in BROWSERS.items():
         path = which_any(info["check"])
         if path:
-            found.append((key, info["name"], path))
+            label = info["name"]
+            # annotate snap/flatpak launchers when obvious
+            if "/snap/" in path:
+                label += " (snap)"
+            found.append((key, label, path))
+            seen.add(key)
+            continue
+        # snap package installed but not in PATH
+        snap_name = info.get("snap")
+        if snap_name and is_snap_installed(snap_name):
+            found.append((key, info["name"] + " (snap)", f"snap:{snap_name}"))
+            seen.add(key)
+            continue
+        # flatpak
+        for app_id in info.get("flatpak_ids", []):
+            if is_flatpak_installed(app_id):
+                found.append((key, info["name"] + f" (flatpak:{app_id})", f"flatpak:{app_id}"))
+                seen.add(key)
+                break
+
     # also detect firefox snap/profile presence
-    if not any(k == "firefox" for k, _, _ in found):
-        if os.path.isdir(os.path.expanduser("~/.mozilla/firefox")) or os.path.isdir("/snap/firefox"):
+    if "firefox" not in seen:
+        ff_paths = [
+            os.path.expanduser("~/.mozilla/firefox"),
+            os.path.expanduser("~/snap/firefox/common/.mozilla/firefox"),
+            os.path.expanduser("~/.var/app/org.mozilla.firefox/.mozilla/firefox"),
+        ]
+        if any(os.path.isdir(p) for p in ff_paths) or os.path.isdir("/snap/firefox"):
             found.append(("firefox", "Mozilla Firefox (perfil detectado)", "profile-only"))
     return found
 
@@ -186,46 +234,77 @@ def ensure_certutil():
         return False
 
 
-def firefox_profiles():
-    base = os.path.expanduser("~/.mozilla/firefox")
+def _firefox_profiles_from_base(base):
     profiles = []
-    if os.path.isdir(base):
-        for p in glob.glob(os.path.join(base, "*.default*")) + glob.glob(os.path.join(base, "*default-release*")):
-            if os.path.isdir(p):
-                profiles.append(p)
-        # also read profiles.ini
-        ini = os.path.join(base, "profiles.ini")
-        if os.path.exists(ini):
-            with open(ini, "r", errors="ignore") as f:
-                for line in f:
-                    line = line.strip()
-                    if line.lower().startswith("path="):
-                        path = line.split("=", 1)[1].strip()
-                        full = path if os.path.isabs(path) else os.path.join(base, path)
-                        if os.path.isdir(full) and full not in profiles:
-                            profiles.append(full)
-    # snap firefox
-    snap_base = os.path.expanduser("~/snap/firefox/common/.mozilla/firefox")
-    if os.path.isdir(snap_base):
-        for p in glob.glob(os.path.join(snap_base, "*.default*")):
+    if not os.path.isdir(base):
+        return profiles
+    for pattern in ("*.default*", "*default-release*", "*default-esr*", "*.dev-edition-default*"):
+        for p in glob.glob(os.path.join(base, pattern)):
             if os.path.isdir(p) and p not in profiles:
+                profiles.append(p)
+    ini = os.path.join(base, "profiles.ini")
+    if os.path.exists(ini):
+        with open(ini, "r", errors="ignore") as f:
+            for line in f:
+                line = line.strip()
+                if line.lower().startswith("path="):
+                    path = line.split("=", 1)[1].strip()
+                    if not path:
+                        continue
+                    full = path if os.path.isabs(path) else os.path.join(base, path)
+                    if os.path.isdir(full) and full not in profiles:
+                        profiles.append(full)
+    # also installs.ini can reference profiles; profiles.ini is the main one.
+    return profiles
+
+
+def firefox_profiles():
+    bases = [
+        os.path.expanduser("~/.mozilla/firefox"),  # classic deb/rpm
+        os.path.expanduser("~/snap/firefox/common/.mozilla/firefox"),  # snap (Ubuntu default)
+        os.path.expanduser("~/.var/app/org.mozilla.firefox/.mozilla/firefox"),  # flatpak
+        os.path.expanduser("~/.var/app/org.mozilla.firefox/config/mozilla/firefox"),  # flatpak alt
+    ]
+    profiles = []
+    for base in bases:
+        for p in _firefox_profiles_from_base(base):
+            if p not in profiles:
                 profiles.append(p)
     return profiles
 
 
 def chrome_nss_dbs():
+    candidates = [
+        "~/.pki/nssdb",  # Chrome/Chromium native
+        "~/snap/chromium/current/.pki/nssdb",  # snap chromium
+        "~/snap/brave/current/.pki/nssdb",
+        "~/.var/app/com.google.Chrome/.pki/nssdb",  # flatpak Chrome
+        "~/.var/app/org.chromium.Chromium/.pki/nssdb",  # flatpak Chromium
+        "~/.var/app/com.brave.Browser/.pki/nssdb",  # flatpak Brave
+        "~/.var/app/com.microsoft.Edge/.pki/nssdb",  # flatpak Edge
+    ]
     dbs = []
-    for d in ["~/.pki/nssdb", "~/snap/chromium/current/.pki/nssdb"]:
+    for d in candidates:
         p = os.path.expanduser(d)
         if os.path.isdir(p):
             dbs.append(p)
-    # ensure default exists
+
+    # ensure default exists (used by native Chrome/Chromium)
     default = os.path.expanduser("~/.pki/nssdb")
     if not os.path.isdir(default):
         os.makedirs(default, exist_ok=True)
         if shutil.which("certutil"):
             subprocess.run(["certutil", "-d", f"sql:{default}", "-N", "--empty-password"], check=False)
         dbs.append(default)
+
+    # also detect any other nssdb under ~/.var/app/*/.pki/nssdb (flatpaks)
+    for p in glob.glob(os.path.expanduser("~/.var/app/*/.pki/nssdb")):
+        if os.path.isdir(p) and p not in dbs:
+            dbs.append(p)
+    for p in glob.glob(os.path.expanduser("~/snap/*/current/.pki/nssdb")):
+        if os.path.isdir(p) and p not in dbs:
+            dbs.append(p)
+
     return list(dict.fromkeys(dbs))
 
 
