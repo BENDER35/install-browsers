@@ -1,0 +1,42 @@
+# Instalador de Navegadores + Certificado Digital (Linux)
+
+Este repositorio contiene un script en Python que:
+1. Pregunta qué navegadores quieres instalar (Chrome, Firefox, Edge, Brave, Chromium).
+2. Si seleccionas alguno, lo descarga e instala.
+3. Si no seleccionas ninguno (o después de instalar), pregunta si quieres instalar una firma digital/certificado:
+   - en todos los navegadores detectados,
+   - solo en un navegador ya instalado, o
+   - seleccionando un archivo de certificado e indicando dónde instalarlo.
+
+## Requisitos
+- Linux (recomendado Debian/Ubuntu)
+- Python 3
+- Permisos `sudo` (para instalar paquetes/certificados)
+- Conexión a Internet (para descargar navegadores)
+
+## Uso
+```bash
+chmod +x install_browsers.py
+./install_browsers.py
+# o
+python3 install_browsers.py
+```
+
+## Formatos de certificado soportados
+- `.p12` / `.pfx` (certificado personal, puede pedir contraseña)
+- `.cer` / `.crt` / `.pem` (certificado público)
+
+## Cómo se instala el certificado
+- **Firefox**: se importa en los perfiles NSS detectados con `certutil`/`pk12util`.
+- **Chrome/Chromium/Brave/Edge**: se importa en la base NSS (`~/.pki/nssdb`).
+- **Sistema (CA)**: los `.crt/.pem/.cer` también pueden copiarse a `/usr/local/share/ca-certificates/` y actualizarse con `update-ca-certificates`.
+
+> Nota: para certificados personales (.p12) puede ser necesario reiniciar el navegador tras la importación.
+
+## Archivos
+- `install_browsers.py` — script principal
+- `README.md` / `README_ES.md` — documentación
+- `GUIDE_DIDACTICA_EN.md` / `GUIDE_DIDACTICA_ES.md` — guías didácticas
+
+## Licencia
+MIT

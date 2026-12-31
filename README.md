@@ -1,0 +1,42 @@
+# Browser Installer + Digital Certificate (Linux)
+
+This repository contains a Python script that:
+1. Asks which browsers you want to install (Chrome, Firefox, Edge, Brave, Chromium).
+2. If you select any, it downloads and installs them.
+3. If you select none (or after installation), it asks whether you want to install a digital certificate/signature:
+   - in all detected browsers,
+   - only in one already installed browser, or
+   - by selecting a certificate file and choosing where to install it.
+
+## Requirements
+- Linux (Debian/Ubuntu recommended)
+- Python 3
+- `sudo` privileges (for package/certificate installation)
+- Internet connection (to download browsers)
+
+## Usage
+```bash
+chmod +x install_browsers.py
+./install_browsers.py
+# or
+python3 install_browsers.py
+```
+
+## Supported certificate formats
+- `.p12` / `.pfx` (personal certificate, may ask for password)
+- `.cer` / `.crt` / `.pem` (public certificate)
+
+## How certificate installation works
+- **Firefox**: imported into detected Firefox NSS profiles using `certutil`/`pk12util`.
+- **Chrome/Chromium/Brave/Edge**: imported into the NSS DB (`~/.pki/nssdb`).
+- **System (CA)**: `.crt/.pem/.cer` can also be copied to `/usr/local/share/ca-certificates/` and updated with `update-ca-certificates`.
+
+> Note: For personal certificates (.p12) you may need to restart the browser after import.
+
+## Files
+- `install_browsers.py` — main script
+- `README.md` / `README_ES.md` — documentation
+- `GUIDE_DIDACTICA_EN.md` / `GUIDE_DIDACTICA_ES.md` — didactic guides
+
+## License
+MIT
