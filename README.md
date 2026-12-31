@@ -48,5 +48,10 @@ python3 install_browsers.py
 - **macOS:** `python3 macos/install_browsers_macos.py` (Keychain + Firefox NSS)
 - **Android 13/16:** install `android/apk/CertBrowserInstaller-android13-16.apk` (opens Play Store for browsers, system cert installer for certificates)
 
+- **Fedora:** `python3 fedora/install_browsers_fedora.py` (dnf, RPM repos)
+- **Arch Linux:** `python3 arch/install_browsers_arch.py` (pacman/AUR/flatpak)
+- **openSUSE:** `python3 opensuse/install_browsers_opensuse.py` (zypper)
+- **FreeBSD:** `python3 freebsd/install_browsers_freebsd.py` (pkg, certctl)
+
 ## License
 MIT
